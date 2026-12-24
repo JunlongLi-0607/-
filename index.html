@@ -1,0 +1,58 @@
+<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chart Agent · 让每张图都有据可查</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f8fc;color:#172439;font-family:Inter,"Microsoft YaHei",sans-serif}header{height:76px;background:white;border-bottom:1px solid #e5eaf2;display:flex;align-items:center;justify-content:space-between;padding:0 5%}.logo{font-size:21px;font-weight:750;letter-spacing:-.7px}.logo b{background:#425ce8;color:white;padding:8px 11px;border-radius:12px;margin-right:10px}.tag{font-size:12px;color:#67748d;background:#eef2fa;padding:8px 12px;border-radius:20px}main{max-width:1380px;margin:auto;padding:40px 5%}h1{font-size:34px;margin:12px 0;letter-spacing:-1px}p{color:#728097;line-height:1.8}.eyebrow{font-size:12px;color:#5064d9;letter-spacing:2px;font-weight:bold}.grid{display:grid;grid-template-columns:1fr 330px;gap:24px;margin-top:28px}.card{background:white;border:1px solid #e4e9f2;border-radius:18px;padding:24px;box-shadow:0 5px 20px #21314b04}.composer{margin-top:25px}textarea{width:100%;resize:vertical;border:0;background:#f6f8fc;border-radius:12px;padding:17px;font:15px/1.7 inherit;min-height:92px;color:#253650;outline-color:#697bef}.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:15px}button,select{font:inherit;border-radius:9px;padding:11px 16px;cursor:pointer;border:1px solid #dce3f0;background:white;color:#4e5e78}button.primary{background:#425ce8;color:white;border:0;margin-left:auto}button:disabled{opacity:.5;cursor:wait}.hint{font-size:12px;color:#8490a4}.charthead{display:flex;justify-content:space-between;align-items:center}h2{font-size:18px;margin:0 0 8px}#chart{height:360px}.badge{color:#22836b;background:#eaf7f1;padding:6px 10px;font-size:12px;border-radius:6px}#status{font-size:13px;padding:14px 0;color:#63728b}.step{padding:15px 0;border-bottom:1px solid #edf0f5;font-size:14px}.step small{display:block;color:#8a94a7;margin:7px 0 0 26px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#536ceb;margin-right:12px}#evidence{margin-top:20px;background:#f6f8fc;border-radius:10px;padding:18px;font-size:14px;line-height:1.9}details{border-top:1px solid #e7ecf4;padding:14px 0}summary{cursor:pointer;font-size:14px;color:#50617e}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.7;background:#f6f8fc;padding:14px;border-radius:8px}a{color:#425ce8}footer{font-size:12px;color:#96a0b0;margin:25px 0}.error{color:#c16336!important}.empty{text-align:center;padding:110px 20px;color:#8b97ac}@media(max-width:900px){.grid{grid-template-columns:1fr}h1{font-size:27px}main{padding:28px 5%}}
+.evidence-heading{font-size:14px;font-weight:600;margin-bottom:16px}.evidence-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:18px}.evidence-cell strong{display:block;font-size:22px;font-weight:650;margin:8px 0;color:#263c67;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.evidence-cell+.evidence-cell{border-left:1px solid #e1e6f0;padding-left:20px}.evidence-source{border-top:1px solid #e1e6f0;margin-top:18px;padding-top:12px;color:#8490a4;font-size:12px}@media(max-width:650px){.evidence-grid{grid-template-columns:1fr}.evidence-cell+.evidence-cell{border-left:0;border-top:1px solid #e1e6f0;padding:12px 0 0}}
+.review-section{padding:20px 0;border-bottom:1px solid #edf0f5}.review-section:last-child{border:0}.review-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.review-head h3{font-size:15px;margin:0 0 12px}.review-badge{font-size:12px;padding:4px 9px;border-radius:5px;white-space:nowrap}.match,.correct{color:#22836b;background:#edf7f2}.confirm{color:#a96920;background:#fff6e9}.mismatch,.inconsistent{color:#b34141;background:#fff0f0}.unknown{color:#788293;background:#edf0f4}.review-table{width:100%;border-collapse:collapse;font-size:13px;line-height:1.8}.review-table th{text-align:left;width:30%;font-weight:400;color:#7a879b;vertical-align:top}.review-table td{color:#263c57;overflow-wrap:anywhere}.review-table th,.review-table td{padding:7px 8px;border-bottom:1px solid #f0f2f6}.review-rationale,.review-example{background:#f6f8fc;padding:15px;border-radius:9px;font-size:13px;line-height:1.9;overflow-wrap:anywhere}.review-section>a{font-size:13px}
+</style>
+<header><div class="logo"><b>↗</b>Chart Agent</div><span class="tag">可追溯的数据分析工作台 · MVP</span></header>
+<main><div class="eyebrow">FROM QUESTION TO EVIDENCE</div><h1>一句话成图，每个数字都有依据。</h1><p>让 Agent 查询公开数据、选择图表，并把指标与单位的核对过程交还给你。</p>
+<section class="card composer"><textarea id="prompt">画出2011年每月销售额趋势，用万英镑表示。</textarea><div class="row"><button id="run" class="primary">生成并核对 ↗</button></div><div class="hint" style="margin-top:12px">数据范围：UCI Online Retail · 2010—2011 · 销售金额、订单数、销量、客单价。</div></section>
+<div id="status" role="status"></div>
+<div class="grid"><section class="card"><div class="charthead"><div><h2 id="title">电商趋势分析</h2><span class="hint">UCI / Online Retail</span></div><span class="badge" id="badge">等待执行</span></div><div id="chart"><div class="empty">你的第一张可核对图表，将出现在这里。</div></div><div class="hint">点击图中数据点，查看原始值与换算过程</div><div id="evidence" hidden></div><details id="review"><summary>查看并核对 AI 选用的指标与单位</summary><div id="review-content"><p class="hint">生成图表后可查看核对结果。</p></div></details></section>
+<aside><section class="card"><h2>执行与校验</h2><p class="hint">展示工具实际执行记录，不展示模型内部推理。</p><div id="steps"><div class="step"><span class="dot"></span>读取指标与数据字典</div><div class="step"><span class="dot"></span>编写并执行 SQL</div><div class="step"><span class="dot"></span>校验单位，生成图表</div></div></section></aside></div><footer>Chart Agent · 本地原型 / 单 Agent / 只读 SQLite / ECharts</footer></main>
+<script src="/review.js"></script>
+<script>
+function merge(base, custom){
+  for(const [key,value] of Object.entries(custom||{})){
+    if(['__proto__','constructor','prototype'].includes(key))continue;
+    if(value && typeof value==='object' && !Array.isArray(value)){
+      base[key]=merge(base[key] && typeof base[key]==='object'?base[key]:{},value);
+    }else base[key]=value;
+  }return base;
+}
+function buildOption(c){
+  const o=c.options||{};
+  const base={color:['#536ceb'],tooltip:{trigger:'axis',renderMode:'richText',valueFormatter:v=>v+' '+c.display_unit},grid:{left:75,right:35,top:o.title?95:45,bottom:o.dataZoom?85:45},xAxis:{type:'category',data:c.rows.map(r=>(r.period??r.year)),axisLabel:{color:'#7e8ba1'}},yAxis:{type:'value',name:c.display_unit,min:0,splitLine:{lineStyle:{color:'#eef1f7'}}},series:[{type:c.chart_type,data:c.rows.map(r=>r.display),name:c.metadata?.name||'指标',symbolSize:10,lineStyle:{width:3},barMaxWidth:55}]};
+  const {series,...styles}=o;
+  merge(base,styles);
+  if(series)merge(base.series[0],series[0]);
+  base.xAxis.type='category';base.xAxis.data=c.rows.map(r=>(r.period??r.year));
+  base.yAxis.type='value';const axisName=o.yAxis?.name||c.metadata?.name||'指标';base.yAxis.name=axisName.includes(c.axis_unit||c.display_unit)?axisName:axisName+'（'+(c.axis_unit||c.display_unit)+'）';
+  base.series[0].type=c.chart_type;base.series[0].data=c.rows.map(r=>r.display);
+  base.tooltip.renderMode='richText';
+  return base;
+}
+const $=id=>document.getElementById(id);let chart=null;
+function evidence(c,index){
+  renderReview(c,index);
+  const r=c.rows[index],box=$('evidence');box.hidden=false;box.replaceChildren();
+  const heading=document.createElement('div');heading.className='evidence-heading';heading.textContent=`${(r.period??r.year)} 年 · ${c.metadata?.name||'指标名称未提供'}`;box.append(heading);
+  const grid=document.createElement('div');grid.className='evidence-grid';
+  for(const [label,value,unit] of [
+    ['原始值',(r.value??r.population).toLocaleString(),c.metadata?.original_unit||'单位未知'],
+    ['换算方式',c.divisor===1?'无需换算':'÷ '+c.divisor.toLocaleString(),(c.metadata?.original_unit||'单位未知')+' → '+c.display_unit],
+    ['图中数值',r.display.toLocaleString(undefined,{maximumFractionDigits:6}),c.display_unit]
+  ]){
+    const cell=document.createElement('div');cell.className='evidence-cell';
+    const title=document.createElement('div');title.className='hint';title.textContent=label;
+    const number=document.createElement('strong');number.textContent=value;
+    const suffix=document.createElement('div');suffix.className='hint';suffix.textContent=unit;
+    cell.append(title,number,suffix);grid.append(cell);
+  }
+  box.append(grid);
+  const source=document.createElement('div');source.className='evidence-source';source.textContent='来源：'+(c.metadata?.provider||'暂未提供')+' · '+(c.indicator||'指标编码未提供');box.append(source);
+}
+async function run(){$('run').disabled=true;$('status').className='';$('status').textContent='正在执行…真实 Agent 可能需要几十秒，请等待。';$('badge').textContent='执行中';$('evidence').hidden=true;$('review').open=false;$('review-content').replaceChildren();if(chart){chart.dispose();chart=null;}$('chart').textContent='';$('steps').textContent='等待工具结果…';try{const response=await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:$('prompt').value,mode:'agent'})});const d=await response.json();$('steps').textContent='';(d.events||[]).forEach(e=>{let el=document.createElement('div');el.className='step';el.textContent=(e.result.error?'⚠ ':'✓ ')+e.tool;let sub=document.createElement('small');sub.textContent=e.result.error||'执行成功';el.append(sub);$('steps').append(el)});if(d.error)throw Error(d.error);$('status').textContent=d.chart?'':d.answer;$('badge').textContent=d.chart?({correct:'单位正确',inconsistent:'单位不一致',unknown:'暂无法验证'}[d.chart.verification?.unit?.status]||'暂无法验证'):'未生成图表';if(!d.chart)return;$('badge').className='badge '+(d.chart.verification?.unit?.status||'unknown');const c=d.chart;$('title').textContent=c.options?.title?.text || c.metadata?.name||'电商指标';$('title').hidden=Boolean(c.options?.title?.text && c.options.title.show!==false);if(!window.echarts)throw Error('ECharts 加载失败，请检查网络后刷新；SQL 与工具记录仍可查看。');chart=echarts.init($('chart'));chart.setOption(buildOption(c));chart.on('click',p=>evidence(c,p.dataIndex));evidence(c,0);}catch(e){$('status').className='error';$('status').textContent=e.message;$('badge').textContent='需要处理';}finally{$('run').disabled=false}}
+$('run').onclick=()=>run();window.addEventListener('resize',()=>chart?.resize());
+</script></html>

@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: chart-agent-retail
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: DASHSCOPE_API_KEY
+        sync: false
+      - key: BASE_URL
+        value: https://dashscope.aliyuncs.com/compatible-mode/v1
+      - key: MODEL
+        value: qwen3.7-flash
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: "10000"
